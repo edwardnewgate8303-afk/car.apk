@@ -1,0 +1,6 @@
+{
+  "appId": "com.ayan.esp32car",
+  "appName": "ESP32 Car",
+  "webDir": "www",
+  "server": { "cleartext": true }
+}
