@@ -15,7 +15,7 @@ jobs:
       - name: Install
         run: npm install
       - name: Build APK
-        run: npx cap add android && npx cap sync && cd android && ./gradlew assembleDebug
+        run: npx cap init "ESP32 Car" com.example.espcar --web-dir=www --npm-client npm || true && npx cap add android && npx cap sync && cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug
