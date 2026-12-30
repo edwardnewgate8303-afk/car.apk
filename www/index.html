@@ -5,31 +5,35 @@
 <title>ESP32 Car</title>
 <style>
 body{font-family:sans-serif;text-align:center;background:#111;color:#fff;padding:20px}
-button{font-size:22px;padding:18px;margin:8px;border-radius:15px;border:0;min-width:90px}
-#autopilotBtn{background:#00c853;color:#fff;width:90%;font-size:24px}
+button{font-size:26px;padding:18px;margin:6px;border-radius:15px;border:0;min-width:90px}
+#autopilotBtn{background:#00c853;color:#fff;width:92%;font-size:22px}
 .stop{background:#d50000;color:#fff}
-input{font-size:18px;padding:10px;width:80%;text-align:center;border-radius:10px}
+input[type=text]{font-size:18px;padding:10px;width:80%;text-align:center;border-radius:10px}
+.row{display:flex;justify-content:center;align-items:center;gap:8px}
+input[type=range]{width:90%;height:30px;accent-color:#00c853}
 </style>
 </head>
 <body>
 <h2>🚗 ESP32 Car</h2>
-<input id="ip" value="192.168.4.1">
+<input type="text" id="ip" value="192.168.4.1">
 <br><br>
 <button id="autopilotBtn" onclick="toggleAutopilot()">🤖 Autopilot ON</button>
 
 <div id="manualControls">
   <br>
-  <button ontouchstart="send('forward')" ontouchend="send('stop')">⬆️</button><br>
-  <button ontouchstart="send('left')" ontouchend="send('stop')">⬅️</button>
-  <button class="stop" onclick="send('stop')">STOP</button>
-  <button ontouchstart="send('right')" ontouchend="send('stop')">➡️</button><br>
-  <button ontouchstart="send('backward')" ontouchend="send('stop')">⬇️</button>
-  <p>Speed</p>
-  <input type="range" min="100" max="255" value="200" onchange="send('speed?value='+this.value)">
+  <div class="row"><button ontouchstart="send('forward')" ontouchend="send('stop')">⬆️</button></div>
+  <div class="row">
+    <button ontouchstart="send('left')" ontouchend="send('stop')">⬅️</button>
+    <button class="stop" onclick="send('stop')">STOP</button>
+    <button ontouchstart="send('right')" ontouchend="send('stop')">➡️</button>
+  </div>
+  <div class="row"><button ontouchstart="send('backward')" ontouchend="send('stop')">⬇️</button></div>
+  <p>Speed: <span id="speedVal">180</span></p>
+  <p>🐢 Slow &nbsp;&nbsp;&nbsp;&nbsp; 🚀 Fast</p>
+  <input type="range" min="100" max="255" value="180" oninput="document.getElementById('speedVal').innerText=this.value" onchange="send('speed?value='+this.value)">
 </div>
 
 <p id="status">Manual Mode</p>
-
 <script>
 let autopilotOn = false;
 function send(cmd){
