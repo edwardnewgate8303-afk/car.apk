@@ -4,29 +4,47 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ESP32 Car</title>
 <style>
-body{background:#111;color:white;text-align:center;font-family:Arial}
-button{padding:18px 22px;margin:8px;font-size:18px;border:0;border-radius:15px;background:#222;color:white}
-button:active{background:#00c853}
-.active{background:#00c853!important}
-.big{width:90px;height:90px;font-size:28px}
+body{font-family:sans-serif;text-align:center;background:#111;color:#fff;padding:20px}
+button{font-size:22px;padding:18px;margin:8px;border-radius:15px;border:0;min-width:90px}
+#autopilotBtn{background:#00c853;color:#fff;width:90%;font-size:24px}
+.stop{background:#d50000;color:#fff}
+input{font-size:18px;padding:10px;width:80%;text-align:center;border-radius:10px}
 </style>
 </head>
 <body>
 <h2>🚗 ESP32 Car</h2>
-<button class="mode" onclick="send('M0',this)">MANUAL</button>
-<button class="mode active" onclick="send('M1',this)">NORMAL</button>
-<button class="mode" onclick="send('M2',this)">AUTOPILOT</button><br>
-<button onclick="send('D')">Diggi Kholo</button>
-<button onclick="send('d')">Diggi Band</button><br><br>
-<button class="big" ontouchstart="send('F')" ontouchend="send('S')">⬆</button><br>
-<button class="big" ontouchstart="send('L')" ontouchend="send('S')">⬅</button>
-<button class="big" onclick="send('S')">⏹</button>
-<button class="big" ontouchstart="send('R')" ontouchend="send('S')">➡</button><br>
-<button class="big" ontouchstart="send('B')" ontouchend="send('S')">⬇</button>
+<input id="ip" value="192.168.4.1">
+<br><br>
+<button id="autopilotBtn" onclick="toggleAutopilot()">🤖 Autopilot ON</button>
+
+<div id="manualControls">
+  <br>
+  <button ontouchstart="send('forward')" ontouchend="send('stop')">⬆️</button><br>
+  <button ontouchstart="send('left')" ontouchend="send('stop')">⬅️</button>
+  <button class="stop" onclick="send('stop')">STOP</button>
+  <button ontouchstart="send('right')" ontouchend="send('stop')">➡️</button><br>
+  <button ontouchstart="send('backward')" ontouchend="send('stop')">⬇️</button>
+  <p>Speed</p>
+  <input type="range" min="100" max="255" value="200" onchange="send('speed?value='+this.value)">
+</div>
+
+<p id="status">Manual Mode</p>
+
 <script>
-function send(cmd,btn){
- if(btn){document.querySelectorAll('.mode').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
- fetch('http://192.168.4.1/cmd?c='+cmd).catch(e=>{});
+let autopilotOn = false;
+function send(cmd){
+  let ip = document.getElementById('ip').value;
+  fetch('http://' + ip + '/' + cmd).catch(e=>{});
+}
+function toggleAutopilot(){
+  autopilotOn = !autopilotOn;
+  document.getElementById('manualControls').style.display = autopilotOn ? 'none' : 'block';
+  let btn = document.getElementById('autopilotBtn');
+  btn.innerText = autopilotOn ? '🔴 Autopilot OFF' : '🤖 Autopilot ON';
+  btn.style.background = autopilotOn ? '#d50000' : '#00c853';
+  document.getElementById('status').innerText = autopilotOn ? 'Autopilot Chal Raha Hai...' : 'Manual Mode';
+  send(autopilotOn ? 'auto_on' : 'auto_off');
+  if(!autopilotOn) send('stop');
 }
 </script>
 </body>
