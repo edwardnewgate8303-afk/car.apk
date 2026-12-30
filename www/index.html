@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP32 Car</title>
+<style>
+body{background:#111;color:white;text-align:center;font-family:Arial}
+button{padding:18px 22px;margin:8px;font-size:18px;border:0;border-radius:15px;background:#222;color:white}
+button:active{background:#00c853}
+.active{background:#00c853!important}
+.big{width:90px;height:90px;font-size:28px}
+</style>
+</head>
+<body>
+<h2>🚗 ESP32 Car</h2>
+<button class="mode" onclick="send('M0',this)">MANUAL</button>
+<button class="mode active" onclick="send('M1',this)">NORMAL</button>
+<button class="mode" onclick="send('M2',this)">AUTOPILOT</button><br>
+<button onclick="send('D')">Diggi Kholo</button>
+<button onclick="send('d')">Diggi Band</button><br><br>
+<button class="big" ontouchstart="send('F')" ontouchend="send('S')">⬆</button><br>
+<button class="big" ontouchstart="send('L')" ontouchend="send('S')">⬅</button>
+<button class="big" onclick="send('S')">⏹</button>
+<button class="big" ontouchstart="send('R')" ontouchend="send('S')">➡</button><br>
+<button class="big" ontouchstart="send('B')" ontouchend="send('S')">⬇</button>
+<script>
+function send(cmd,btn){
+ if(btn){document.querySelectorAll('.mode').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+ fetch('http://192.168.4.1/cmd?c='+cmd).catch(e=>{});
+}
+</script>
+</body>
+</html>
