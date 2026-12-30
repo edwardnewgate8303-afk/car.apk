@@ -4,51 +4,82 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ESP32 Car</title>
 <style>
-body{font-family:sans-serif;text-align:center;background:#111;color:#fff;padding:20px}
-button{font-size:26px;padding:18px;margin:6px;border-radius:15px;border:0;min-width:90px}
-#autopilotBtn{background:#00c853;color:#fff;width:92%;font-size:22px}
-.stop{background:#d50000;color:#fff}
-input[type=text]{font-size:18px;padding:10px;width:80%;text-align:center;border-radius:10px}
-.row{display:flex;justify-content:center;align-items:center;gap:8px}
+body{font-family:sans-serif;text-align:center;background:#111;color:#fff;padding:20px;margin:0}
+h1{font-size:32px}
+button{font-size:20px;padding:20px 10px;margin:6px;border-radius:18px;border:0;background:#222;color:#fff;min-width:110px}
+button.active{background:#00c853}
+button:disabled{opacity:0.3}
+.row{display:flex;justify-content:center;gap:8px}
+.big{min-width:150px;min-height:90px;font-size:28px}
+.stop{background:#ff6d00 !important}
 input[type=range]{width:90%;height:30px;accent-color:#00c853}
+.frozen{opacity:0.3;pointer-events:none}
 </style>
 </head>
 <body>
-<h2>🚗 ESP32 Car</h2>
-<input type="text" id="ip" value="192.168.4.1">
-<br><br>
-<button id="autopilotBtn" onclick="toggleAutopilot()">🤖 Autopilot ON</button>
+<h1>🚗 ESP32 Car</h1>
 
-<div id="manualControls">
-  <br>
-  <div class="row"><button ontouchstart="send('forward')" ontouchend="send('stop')">⬆️</button></div>
-  <div class="row">
-    <button ontouchstart="send('left')" ontouchend="send('stop')">⬅️</button>
-    <button class="stop" onclick="send('stop')">STOP</button>
-    <button ontouchstart="send('right')" ontouchend="send('stop')">➡️</button>
-  </div>
-  <div class="row"><button ontouchstart="send('backward')" ontouchend="send('stop')">⬇️</button></div>
-  <p>Speed: <span id="speedVal">180</span></p>
-  <p>🐢 Slow &nbsp;&nbsp;&nbsp;&nbsp; 🚀 Fast</p>
-  <input type="range" min="100" max="255" value="180" oninput="document.getElementById('speedVal').innerText=this.value" onchange="send('speed?value='+this.value)">
+<div class="row">
+  <button id="manualBtn" onclick="setManual()">MANUAL</button>
+  <button id="normalBtn" class="active" onclick="setNormal()">NORMAL</button>
+</div>
+<div class="row">
+  <button id="autoBtn" onclick="setAutopilot()">AUTOPILOT</button>
 </div>
 
+<br>
+<div id="controls">
+  <div class="row">
+    <button onclick="send('diggi_kholo')">Diggi Kholo</button>
+    <button onclick="send('diggi_band')">Diggi Band</button>
+  </div>
+  <br>
+  <div class="row"><button class="big" ontouchstart="send('forward')" ontouchend="send('stop')">↑</button></div>
+  <div class="row">
+    <button class="big" ontouchstart="send('left')" ontouchend="send('stop')">←</button>
+    <button class="big stop" onclick="send('stop')">⏹️</button>
+    <button class="big" ontouchstart="send('right')" ontouchend="send('stop')">→</button>
+  </div>
+  <div class="row"><button class="big" ontouchstart="send('backward')" ontouchend="send('stop')">↓</button></div>
+</div>
+
+<br>
+<p>Speed: <span id="speedVal">180</span></p>
+<p>🐢 Slow &nbsp;&nbsp;&nbsp; 🚀 Fast</p>
+<input type="range" min="100" max="255" value="180" oninput="document.getElementById('speedVal').innerText=this.value" onchange="send('speed?value='+this.value)">
 <p id="status">Manual Mode</p>
+
 <script>
-let autopilotOn = false;
 function send(cmd){
-  let ip = document.getElementById('ip').value;
+  let ip = '192.168.4.1';
   fetch('http://' + ip + '/' + cmd).catch(e=>{});
 }
-function toggleAutopilot(){
-  autopilotOn = !autopilotOn;
-  document.getElementById('manualControls').style.display = autopilotOn ? 'none' : 'block';
-  let btn = document.getElementById('autopilotBtn');
-  btn.innerText = autopilotOn ? '🔴 Autopilot OFF' : '🤖 Autopilot ON';
-  btn.style.background = autopilotOn ? '#d50000' : '#00c853';
-  document.getElementById('status').innerText = autopilotOn ? 'Autopilot Chal Raha Hai...' : 'Manual Mode';
-  send(autopilotOn ? 'auto_on' : 'auto_off');
-  if(!autopilotOn) send('stop');
+function setManual(){
+  document.getElementById('controls').classList.remove('frozen');
+  document.getElementById('manualBtn').classList.add('active');
+  document.getElementById('autoBtn').classList.remove('active');
+  document.getElementById('normalBtn').classList.remove('active');
+  document.getElementById('status').innerText = 'Manual Mode';
+  send('auto_off');
+  send('manual');
+}
+function setNormal(){
+  document.getElementById('controls').classList.remove('frozen');
+  document.getElementById('normalBtn').classList.add('active');
+  document.getElementById('autoBtn').classList.remove('active');
+  document.getElementById('manualBtn').classList.remove('active');
+  document.getElementById('status').innerText = 'Normal Mode';
+  send('auto_off');
+  send('normal');
+  send('speed?value=180');
+}
+function setAutopilot(){
+  document.getElementById('controls').classList.add('frozen');
+  document.getElementById('autoBtn').classList.add('active');
+  document.getElementById('manualBtn').classList.remove('active');
+  document.getElementById('normalBtn').classList.remove('active');
+  document.getElementById('status').innerText = 'Autopilot Chal Raha Hai...';
+  send('auto_on');
 }
 </script>
 </body>
