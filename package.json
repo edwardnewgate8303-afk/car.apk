@@ -1,9 +1,10 @@
 {
-  "name": "esp32-car-app",
+  "name": "car-app",
   "version": "1.0.0",
+  "scripts": { "build": "echo done" },
   "dependencies": {
-    "@capacitor/android": "^6.0.0",
     "@capacitor/core": "^6.0.0",
-    "@capacitor/cli": "^6.0.0"
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/android": "^6.0.0"
   }
 }
