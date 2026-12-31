@@ -1,68 +1,125 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>ESP32 Car</title>
 <style>
-body{font-family:sans-serif;text-align:center;background:#111;color:#fff;padding:15px}
-h2{margin:5px}
-input{font-size:18px;padding:10px;width:80%;text-align:center;border-radius:10px;border:0}
-button{font-size:20px;padding:15px;margin:6px;border-radius:15px;border:0;min-width:80px;color:#fff;background:#333}
-.mode{width:30%;font-size:18px;padding:12px}
+*{box-sizing:border-box}
+body{font-family:sans-serif;text-align:center;background:#111;color:#fff;padding:15px;margin:0}
+h2{margin:5px 0 10px}
+button{
+  font-size:22px;padding:18px;margin:6px;border-radius:18px;border:0;
+  min-width:85px;min-height:72px;color:#fff;background:#333;
+  box-shadow:0 6px 0 #000, 0 8px 15px rgba(0,0,0,0.5);
+  touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;
+}
+button:active, button.pressed{
+  transform:translateY(5px) scale(0.97);
+  box-shadow:0 1px 0 #000;
+  background:#00c853 !important;
+}
+.mode{width:31%;font-size:16px;padding:13px;min-height:52px;min-width:0}
 .mode.active{background:#00c853}
 .stop{background:#d50000}
 .diggi{background:#ff9800}
-#status{font-size:18px;margin:10px;color:#ffeb3b}
+.horn{background:#9c27b0;width:92%;min-height:56px}
+.connect{background:#2196f3;width:92%;min-height:56px;font-size:19px}
+#status{font-size:19px;margin:12px;color:#ffeb3b;font-weight:bold}
+#log{font-size:14px;color:#aaa;min-height:20px}
 </style>
 </head>
 <body>
-<h2>🚗 ESP32 Car</h2>
-<input id="ip" value="192.168.4.1">
+<h2>🚗 ESP32 Car - Bluetooth</h2>
+
+<button class="connect" onclick="connectBT()">📶 Bluetooth Connect Karo</button>
+<p id="status">Not Connected</p>
+
+<button class="mode active" id="btnManual" onclick="setMode('M')">Manual</button>
+<button class="mode" id="btnNormal" onclick="setMode('N')">Normal</button>
+<button class="mode" id="btnAuto" onclick="setMode('A')">Autopilot</button>
+
 <br><br>
-<button class="mode active" id="btnManual" onclick="setMode('manual')">Manual</button>
-<button class="mode" id="btnNormal" onclick="setMode('normal')">Normal</button>
-<button class="mode" id="btnAuto" onclick="setMode('auto_on')">Autopilot</button>
-<p id="status">Manual Mode</p>
 <div id="manualControls">
-  <button ontouchstart="send('forward')" ontouchend="send('stop')" onmousedown="send('forward')" onmouseup="send('stop')">⬆️</button><br>
-  <button ontouchstart="send('left')" ontouchend="send('stop')" onmousedown="send('left')" onmouseup="send('stop')">⬅️</button>
-  <button class="stop" onclick="send('stop')">STOP</button>
-  <button ontouchstart="send('right')" ontouchend="send('stop')" onmousedown="send('right')" onmouseup="send('stop')">➡️</button><br>
-  <button ontouchstart="send('backward')" ontouchend="send('stop')" onmousedown="send('backward')" onmouseup="send('stop')">⬇️</button>
+  <button data-cmd="F">⬆️</button><br>
+  <button data-cmd="L">⬅️</button>
+  <button class="stop" onclick="sendCmd('S')">STOP</button>
+  <button data-cmd="R">➡️</button><br>
+  <button data-cmd="B">⬇️</button>
 </div>
 <br>
-<button class="diggi" onclick="send('open')">📦 Diggi Kholo</button>
-<button class="diggi" onclick="send('close')">📦 Diggi Band</button>
-<p>Speed</p>
-<input type="range" min="100" max="255" value="200" onchange="send('speed?value='+this.value)">
+<button class="diggi" onclick="sendCmd('O')">📦 Diggi Kholo (35°)</button>
+<button class="diggi" onclick="sendCmd('C')">📦 Diggi Band</button>
+<br>
+<button class="horn" onclick="sendCmd('H')">🔔 Horn</button>
+<p id="log">Ready - Pehle Connect Karo</p>
+
 <script>
-function send(cmd){
-  let ip = document.getElementById('ip').value;
-  fetch('http://' + ip + '/' + cmd).catch(e=>{});
+let txChar = null;
+
+async function connectBT(){
+  try{
+    document.getElementById('log').innerText = 'Bluetooth dhoond raha hu...';
+    const device = await navigator.bluetooth.requestDevice({
+      filters: [{ name: 'ESP32-Car' }],
+      optionalServices: ['6e400001-b5a3-f393-e0a9-e50e24dcca9e']
+    });
+    const server = await device.gatt.connect();
+    const service = await server.getPrimaryService('6e400001-b5a3-f393-e0a9-e50e24dcca9e');
+    txChar = await service.getCharacteristic('6e400002-b5a3-f393-e0a9-e50e24dcca9e');
+    document.getElementById('status').innerText = '✅ Connected - ESP32-Car';
+    document.getElementById('status').style.color = '#00e676';
+    document.getElementById('log').innerText = 'Ho gaya! Ab button dabao';
+  }catch(e){
+    document.getElementById('log').innerText = 'FAIL: ' + e;
+  }
 }
+
+async function sendCmd(cmd){
+  if(!txChar){
+    document.getElementById('log').innerText = 'Pehle Bluetooth Connect Karo!';
+    return;
+  }
+  try{
+    let enc = new TextEncoder().encode(cmd);
+    await txChar.writeValue(enc);
+    document.getElementById('log').innerText = cmd + ' -> OK ✅';
+  }catch(e){
+    document.getElementById('log').innerText = 'FAIL: ' + e;
+  }
+}
+
 function setMode(m){
   document.getElementById('btnManual').classList.remove('active');
   document.getElementById('btnNormal').classList.remove('active');
   document.getElementById('btnAuto').classList.remove('active');
-  if(m=='manual'){
+  if(m=='M'){
     document.getElementById('btnManual').classList.add('active');
     document.getElementById('status').innerText='Manual Mode - Tu Chalayega';
     document.getElementById('manualControls').style.display='block';
-    send('manual');
   }
-  if(m=='normal'){
+  if(m=='N'){
     document.getElementById('btnNormal').classList.add('active');
     document.getElementById('status').innerText='Normal Mode - Safety ON';
     document.getElementById('manualControls').style.display='block';
-    send('normal');
   }
-  if(m=='auto_on'){
+  if(m=='A'){
     document.getElementById('btnAuto').classList.add('active');
     document.getElementById('status').innerText='Autopilot Chal Raha Hai...';
     document.getElementById('manualControls').style.display='none';
-    send('auto_on');
   }
+  sendCmd(m);
 }
+
+document.querySelectorAll('button[data-cmd]').forEach(btn=>{
+  let cmd = btn.getAttribute('data-cmd');
+  let start = (e)=>{ e.preventDefault(); btn.classList.add('pressed'); sendCmd(cmd); };
+  let end = (e)=>{ e.preventDefault(); if(btn.classList.contains('pressed')){ btn.classList.remove('pressed'); sendCmd('S'); } };
+  btn.addEventListener('pointerdown', start);
+  btn.addEventListener('pointerup', end);
+  btn.addEventListener('pointerleave', end);
+  btn.addEventListener('pointercancel', end);
+  btn.addEventListener('contextmenu', e=>e.preventDefault());
+});
 </script>
 </body>
 </html>
