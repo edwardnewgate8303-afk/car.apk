@@ -1,6 +1,6 @@
 {
-  "appId": "com.example.espcar",
+  "appId": "com.car.app",
   "appName": "ESP32 Car",
-  "webDir": "www",
-  "bundledWebRuntime": false
+  "webDir": "www"
 }
+
